@@ -16,8 +16,8 @@ obj/
 # Ignore environment and secrets
 .env
 secrets.json
-appsettings.json
 appsettings.Development.json
+
 
 # Ignore package-related files
 node_modules/
