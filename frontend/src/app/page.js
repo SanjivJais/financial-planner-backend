@@ -1,8 +1,10 @@
+import AuthForm from "@/components/AuthForm"
 import React from "react"
 
 const page = () => {
-  return <>Home page</>
+  return <>
+    <AuthForm/>
+  </>
 }
 
 export default page
- 
