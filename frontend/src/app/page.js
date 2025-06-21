@@ -1,10 +1,7 @@
-import AuthForm from "@/components/AuthForm"
-import React from "react"
+import { redirect } from "next/navigation"
 
 const page = () => {
-  return <>
-    <AuthForm/>
-  </>
+  redirect("/auth/login")
 }
 
 export default page
