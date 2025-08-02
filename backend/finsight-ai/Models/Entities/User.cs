@@ -21,50 +21,17 @@ namespace finsight_ai.Models.Entities
         [BsonElement("birthYear")]
         public int BirthYear { get; set; } = 0;
 
-        [BsonElement("financialGoals")]
-        public List<FinancialGoal> FinancialGoals { get; set; } = new List<FinancialGoal>();
+        [BsonElement("planIds")]
+        public List<string> PlanIds { get; set; } = new List<string>();
 
-        [BsonElement("activeFinancialScenario")]
-        public ActiveFinancialScenario ActiveFinancialScenario { get; set; } = new ActiveFinancialScenario();
-
-        [BsonElement("simulationResults")]
-        public List<SimulationResultRef> SimulationResults { get; set; } = new List<SimulationResultRef>();
+        [BsonElement("activePlanId")]
+        public string ActivePlanId { get; set; } = string.Empty;
 
         [BsonElement("createdAt"), BsonRequired]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         [BsonElement("updatedAt"), BsonRequired]
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    }
-
-
-
-    public class ActiveFinancialScenario
-    {
-        [BsonElement("plannedRetirementAge")]
-        public int PlannedRetirementAge { get; set; } = 60;
-
-        [BsonElement("currentSaving")]
-        public decimal CurrentSaving { get; set; } = 0;
-
-        [BsonElement("monthlyNewContribution")]
-        public decimal MonthlyNewContribution { get; set; } = 0;
-
-        [BsonElement("expectedYearlyContributionIncrement")]
-        public decimal ExpectedYearlyContributionIncrement { get; set; } = 0; // in percentage
-
-        [BsonElement("riskToleranceProfile")]
-        public string RiskToleranceProfile { get; set; } = "Moderate"; // e.g., Conservative, Moderate, Aggressive
-    }
-
-
-    public class SimulationResultRef
-    {
-        [BsonElement("resultId")]
-        public string ResultId { get; set; } = string.Empty;
-
-        [BsonElement("isActive")]
-        public bool IsActive { get; set; } = true;
     }
 }
 

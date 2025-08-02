@@ -1,4 +1,5 @@
 ﻿using finsight_ai.Data;
+using finsight_ai.Services;
 using finsight_ai.Utilities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -31,6 +32,9 @@ builder.Services.AddAuthentication(
 
 
 builder.Services.AddScoped<JwtHandler>();
+
+// Register your service for dependency injection
+builder.Services.AddSingleton<ILambdaSimulationService, LambdaSimulationService>();
 
 // Define a CORS policy
 builder.Services.AddCors(options =>

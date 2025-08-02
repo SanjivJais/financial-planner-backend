@@ -41,8 +41,8 @@ namespace finsight_ai.Controllers
                 var newUser = new User
                 {
                     Email = registerRequest.Email,
-                    Name = registerRequest.Name,
                     PasswordHash = hashedPass,
+                    BirthYear = registerRequest.BirthYear,
                 };
 
                 await _usersCollection.InsertOneAsync(newUser);
@@ -65,9 +65,9 @@ namespace finsight_ai.Controllers
                     return BadRequest(new { message = "Email and password are required." });
                 var user = await _usersCollection.Find(u => u.Email == loginRequest.Email).FirstOrDefaultAsync();
                 if (user == null)
-                    return NotFound(new { message = "Invalid credentials." });
+                    return NotFound(new { message = "User not found." });
                 if (!BCrypt.Net.BCrypt.Verify(loginRequest.Password, user.PasswordHash))
-                    return Unauthorized(new { message = "Invalid credentials." });
+                    return Unauthorized(new { message = "Wrong password." });
                 // Generate JWT token
                 var token = _jwtHandler.GenerateJwtToken(user);
 
@@ -76,13 +76,12 @@ namespace finsight_ai.Controllers
                     Id = user.Id,
                     Email = user.Email,
                     Name = user.Name,
+                    Token = token,
                     BirthYear = user.BirthYear,
-                    FinancialGoals = user.FinancialGoals,
-                    ActiveFinancialScenario = user.ActiveFinancialScenario,
-                    SimulationResults = user.SimulationResults,
+                    ActivePlanId = user.ActivePlanId,
+                    PlanIds = user.PlanIds,
                     CreatedAt = user.CreatedAt,
                     UpdatedAt = user.UpdatedAt,
-                    Token = token
                 };
 
                 return Ok(response);

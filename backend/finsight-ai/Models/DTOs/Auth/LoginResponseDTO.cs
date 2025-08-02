@@ -1,8 +1,4 @@
-﻿using finsight_ai.Models.Entities;
-using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Bson;
-
-namespace finsight_ai.Models.DTOs.Auth
+﻿namespace finsight_ai.Models.DTOs.Auth
 {
     public class LoginResponseDTO
     {
@@ -16,11 +12,9 @@ namespace finsight_ai.Models.DTOs.Auth
 
         public int BirthYear { get; set; }
 
-        public List<FinancialGoal> FinancialGoals { get; set; }
+        public List<string> PlanIds { get; set; }
 
-        public ActiveFinancialScenario ActiveFinancialScenario { get; set; }
-
-        public List<SimulationResultRef> SimulationResults { get; set; } 
+        public string ActivePlanId { get; set; }
 
         public DateTime CreatedAt { get; set; }
 
