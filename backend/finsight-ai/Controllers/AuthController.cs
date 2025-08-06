@@ -65,9 +65,9 @@ namespace finsight_ai.Controllers
                     return BadRequest(new { message = "Email and password are required." });
                 var user = await _usersCollection.Find(u => u.Email == loginRequest.Email).FirstOrDefaultAsync();
                 if (user == null)
-                    return NotFound(new { message = "User not found." });
+                    return NotFound(new { message = "Invalid credentials!" });
                 if (!BCrypt.Net.BCrypt.Verify(loginRequest.Password, user.PasswordHash))
-                    return Unauthorized(new { message = "Wrong password." });
+                    return Unauthorized(new { message = "Invalid credentials!" });
                 // Generate JWT token
                 var token = _jwtHandler.GenerateJwtToken(user);
 

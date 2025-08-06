@@ -44,7 +44,7 @@ builder.Services.AddCors(options =>
     {
         policy.SetIsOriginAllowed(origin => new[]
         {
-            "https://finsight-ai-sage.vercel.app",
+            "https://finsight-frontend-pi.vercel.app",
             "http://localhost:3000"
         }.Contains(origin)) // ✅ Dynamically allow specific origins
         .AllowAnyHeader()
