@@ -16,8 +16,8 @@ namespace finsight_ai.Controllers
         private readonly IMongoCollection<EngineParameter> _engineParametersCollection;
         private readonly IMongoCollection<User> _usersCollection;
         private readonly ILambdaSimulationService _simulationService;
-        public PlansController(MongoDbService dbService, ILambdaSimulationService simulationService) 
-        { 
+        public PlansController(MongoDbService dbService, ILambdaSimulationService simulationService)
+        {
             _plansCollection = dbService.Database?.GetCollection<Plan>("plans")
                 ?? throw new ArgumentNullException(nameof(dbService), "Database collection 'plans' not found.");
             _engineParametersCollection = dbService.Database?.GetCollection<EngineParameter>("engine_parameters")
@@ -26,13 +26,14 @@ namespace finsight_ai.Controllers
             _simulationService = simulationService;
         }
 
+        // Create a new plan
         [HttpPost("create")]
         [Authorize]
         public async Task<IActionResult> CreatePlan([FromBody] CreatePlanRequestDTO planRequest)
         {
             try
             {
-                if(planRequest == null || string.IsNullOrEmpty(planRequest.UserId) || planRequest.Goals.Count<1)
+                if (planRequest == null || string.IsNullOrEmpty(planRequest.UserId) || planRequest.Goals.Count < 1)
                 {
                     return BadRequest(new { message = "Invalid data!" });
                 }
@@ -44,7 +45,7 @@ namespace finsight_ai.Controllers
                     .SortByDescending(ep => ep.UpdatedAt)
                     .FirstOrDefaultAsync();
 
-                if (activeEngineParameter==null)
+                if (activeEngineParameter == null)
                 {
                     return BadRequest(new { message = "No active engine parameters found. Please configure the simulation engine parameters." });
                 }
@@ -57,8 +58,8 @@ namespace finsight_ai.Controllers
                         TargetAmountCurrentValue = g.TargetAmountCurrentValue,
                         TargetYear = g.TargetYear
                     }).ToList(),
-                    ScenarioParameters = new ScenarioParameterExtendedDTO 
-                    { 
+                    ScenarioParameters = new ScenarioParameterExtendedDTO
+                    {
                         BirthYear = planRequest.BirthYear,
                         CurrentSavings = planRequest.ScenarioParameters.CurrentSavings,
                         MonthlyNewInvestment = planRequest.ScenarioParameters.MonthlyNewInvestment,
@@ -68,7 +69,7 @@ namespace finsight_ai.Controllers
                     EngineParameters = new EngineParametersDTO
                     {
                         NumberOfSimulations = activeEngineParameter?.NumberOfSimulations ?? 15000,
-                        AssumedAnnualInflationRate = activeEngineParameter?.AssumedAnnualInflationRate?? 0.06,
+                        AssumedAnnualInflationRate = activeEngineParameter?.AssumedAnnualInflationRate ?? 0.06,
                         ConservativeAnnualReturn = activeEngineParameter?.ConservativeAnnualReturn ?? 0.08,
                         ConservativeAnnualVolatility = activeEngineParameter?.ConservativeAnnualVolatility ?? 0.06,
                         ModerateAnnualReturn = activeEngineParameter?.ModerateAnnualReturn ?? 0.12,
@@ -81,7 +82,7 @@ namespace finsight_ai.Controllers
                 // Call the simulation service to execute the simulation
                 var simulationResult = await _simulationService.RunSimulationAsync(simulationInput);
 
-                if(simulationResult == null)
+                if (simulationResult == null)
                 {
                     return BadRequest(new { message = "Simulation failed. Please check the input data." });
                 }
@@ -148,7 +149,7 @@ namespace finsight_ai.Controllers
                     .Find(u => u.Id == newPlan.UserId)
                     .FirstOrDefaultAsync();
 
-                if(user == null)
+                if (user == null)
                 {
                     throw new Exception("User's profile couldn't be updated!");
                 }
@@ -157,7 +158,7 @@ namespace finsight_ai.Controllers
                 // Update user's planIds list
                 var updateDefinition = Builders<User>.Update
                         .Set(c => c.PlanIds, updatedPlanIds)
-                        .Set(c=>c.ActivePlanId, newPlan.Id);
+                        .Set(c => c.ActivePlanId, newPlan.Id);
 
                 await _usersCollection.UpdateOneAsync(
                     Builders<User>.Filter.Eq(c => c.Id, newPlan.UserId),
@@ -171,5 +172,69 @@ namespace finsight_ai.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An error occurred while creating the plan.", error = ex.Message });
             }
         }
+
+
+        // Fetch user's all plans
+        [HttpGet("getUserPlans/{userId}")]
+        [Authorize]
+        public async Task<IActionResult> GetUserPlans([FromRoute] string userId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return BadRequest(new { message = "User ID is required." });
+                }
+                var userPlans = await _plansCollection
+                    .Find(p => p.UserId == userId)
+                    .ToListAsync();
+                if (userPlans == null || userPlans.Count == 0)
+                {
+                    return NotFound(new { message = "No plans found for the user." });
+                }
+                return Ok(userPlans);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An error occurred while fetching the plans.", error = ex.Message });
+            }
+        }
+
+
+        // To update a plan
+        [HttpPut("updatePlan/{planId}")]
+        [Authorize]
+        public async Task<IActionResult> UpdatePlan([FromBody] UpdatePlanDTO updatePlanRequest)
+        {
+            // only plan title and plan descriptions are editable
+            try
+            {
+                if (updatePlanRequest == null || (string.IsNullOrEmpty(updatePlanRequest.PlanTitle) && string.IsNullOrEmpty(updatePlanRequest.PlanDescription)))
+                {
+                    return BadRequest(new { message = "Invalid data!" });
+                }
+                var planId = updatePlanRequest.PlanId;
+                if (string.IsNullOrEmpty(planId))
+                {
+                    return BadRequest(new { message = "Plan ID is required." });
+                }
+                var filter = Builders<Plan>.Filter.Eq(p => p.Id, planId);
+                var update = Builders<Plan>.Update
+                    .Set(p => p.PlanTitle, updatePlanRequest.PlanTitle)
+                    .Set(p => p.PlanDescription, updatePlanRequest.PlanDescription)
+                    .Set(p => p.UpdatedAt, DateTime.UtcNow);
+                var result = await _plansCollection.UpdateOneAsync(filter, update);
+                if (result.ModifiedCount == 0)
+                {
+                    return NotFound(new { message = "Plan not found or no changes made." });
+                }
+                return Ok(new { message = "Plan updated successfully." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An error occurred while updating the plan.", error = ex.Message });
+            }
+        }
+
     }
 }
