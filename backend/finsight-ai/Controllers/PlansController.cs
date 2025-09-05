@@ -201,6 +201,33 @@ namespace finsight_ai.Controllers
         }
 
 
+        // Fetch a specific plan by its ID
+        [HttpGet("getPlan/{planId}")]
+        [Authorize]
+        public async Task<IActionResult> GetPlanById([FromRoute] string planId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(planId))
+                {
+                    return BadRequest(new { message = "Plan ID is required." });
+                }
+                var plan = await _plansCollection
+                    .Find(p => p.Id == planId)
+                    .FirstOrDefaultAsync();
+                if (plan == null)
+                {
+                    return NotFound(new { message = "Plan not found." });
+                }
+                return Ok(plan);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An error occurred while fetching the plan.", error = ex.Message });
+            }
+        }
+
+
         // To update a plan
         [HttpPut("updatePlan/{planId}")]
         [Authorize]
