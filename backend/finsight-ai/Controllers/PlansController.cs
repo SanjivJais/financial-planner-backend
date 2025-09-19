@@ -119,51 +119,12 @@ namespace finsight_ai.Controllers
                             ScenarioResult = simulationResult // Assuming the simulation result is directly assignable
                         }
                     },
-
-                    ActiveScenario = new Scenario
-                    {
-                        ScenarioParameters = new ScenarioParameters
-                        {
-                            CurrentSavings = planRequest.ScenarioParameters.CurrentSavings,
-                            MonthlyNewInvestment = planRequest.ScenarioParameters.MonthlyNewInvestment,
-                            RiskProfile = new RiskProfile
-                            {
-                                ConservativePercent = planRequest.ScenarioParameters.RiskProfile.ConservativePercent,
-                                ModeratePercent = planRequest.ScenarioParameters.RiskProfile.ModeratePercent,
-                                AggressivePercent = planRequest.ScenarioParameters.RiskProfile.AggressivePercent
-                            },
-                            YearlyIncreaseInInvestment = planRequest.ScenarioParameters.YearlyIncreaseInInvestment,
-                            EngineParameter = activeEngineParameter // Assign the active engine parameters
-                        },
-                        ScenarioResult = simulationResult // Assuming the simulation result is directly assignable
-                    },
                     CreatedAt = DateTime.Now,
                     UpdatedAt = DateTime.UtcNow
                 };
 
 
                 await _plansCollection.InsertOneAsync(newPlan);
-
-                // Get user
-                var user = await _usersCollection
-                    .Find(u => u.Id == newPlan.UserId)
-                    .FirstOrDefaultAsync();
-
-                if (user == null)
-                {
-                    throw new Exception("User's profile couldn't be updated!");
-                }
-                var planIds = user.PlanIds;
-                var updatedPlanIds = planIds.Append(newPlan.Id).ToList();
-                // Update user's planIds list
-                var updateDefinition = Builders<User>.Update
-                        .Set(c => c.PlanIds, updatedPlanIds)
-                        .Set(c => c.ActivePlanId, newPlan.Id);
-
-                await _usersCollection.UpdateOneAsync(
-                    Builders<User>.Filter.Eq(c => c.Id, newPlan.UserId),
-                    updateDefinition
-                );
 
                 return Ok(new { message = "Plan created successfully.", planId = newPlan.Id });
             }
