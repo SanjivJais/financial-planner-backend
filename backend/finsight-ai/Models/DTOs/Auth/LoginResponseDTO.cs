@@ -12,10 +12,6 @@
 
         public int BirthYear { get; set; }
 
-        public List<string> PlanIds { get; set; }
-
-        public string ActivePlanId { get; set; }
-
         public DateTime CreatedAt { get; set; }
 
         public DateTime UpdatedAt { get; set; }
