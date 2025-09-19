@@ -78,8 +78,6 @@ namespace finsight_ai.Controllers
                     Name = user.Name,
                     Token = token,
                     BirthYear = user.BirthYear,
-                    ActivePlanId = user.ActivePlanId,
-                    PlanIds = user.PlanIds,
                     CreatedAt = user.CreatedAt,
                     UpdatedAt = user.UpdatedAt,
                 };

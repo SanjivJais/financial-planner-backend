@@ -24,9 +24,6 @@ namespace finsight_ai.Models.Entities
         [BsonElement("scenarios")]
         public List<Scenario> Scenarios { get; set; } = new List<Scenario>();
 
-        [BsonElement("activeScenario")]
-        public Scenario ActiveScenario { get; set; } = new Scenario();
-
         [BsonElement("createdAt"), BsonRequired]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

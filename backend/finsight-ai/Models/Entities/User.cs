@@ -21,12 +21,6 @@ namespace finsight_ai.Models.Entities
         [BsonElement("birthYear")]
         public int BirthYear { get; set; } = 0;
 
-        [BsonElement("planIds")]
-        public List<string> PlanIds { get; set; } = new List<string>();
-
-        [BsonElement("activePlanId")]
-        public string ActivePlanId { get; set; } = string.Empty;
-
         [BsonElement("createdAt"), BsonRequired]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
