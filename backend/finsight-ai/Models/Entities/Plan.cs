@@ -117,7 +117,7 @@ namespace finsight_ai.Models.Entities
         public string GoalName { get; set; } = string.Empty;
 
         [BsonElement("inflatedTargetAmount"), BsonRequired]
-        public decimal InflatedTargetAmount { get; set; } = 0;
+        public double InflatedTargetAmount { get; set; } = 0;
 
         [BsonElement("targetYear"), BsonRequired]
         public int TargetYear { get; set; } = 0;
@@ -145,6 +145,6 @@ namespace finsight_ai.Models.Entities
         public int Year { get; set; } = 0;
 
         [BsonElement("value")]
-        public decimal Value { get; set; } = 0;
+        public double Value { get; set; } = 0;
     }
 }
