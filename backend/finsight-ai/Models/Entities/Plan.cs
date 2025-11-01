@@ -52,7 +52,7 @@ namespace finsight_ai.Models.Entities
         public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
 
         [BsonElement("scenarioTitle")]
-        public string ScenarioTitle { get; set; } = "Untitled Scenario";
+        public string ScenarioTitle { get; set; } = "Default Scenario";
 
         [BsonElement("scenarioDescription")]
         public string ScenarioDescription { get; set; } = string.Empty;
