@@ -224,5 +224,34 @@ namespace finsight_ai.Controllers
             }
         }
 
+        // Delete a plan by its ID
+        [HttpDelete("deletePlan/{planId}")]
+        [Authorize]
+        public async Task<IActionResult> DeletePlan([FromRoute] string planId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(planId))
+                {
+                    return BadRequest(new { message = "Plan ID is required." });
+                }
+
+                var filter = Builders<Plan>.Filter.Eq(p => p.Id, planId);
+                var result = await _plansCollection.DeleteOneAsync(filter);
+
+                if (result.DeletedCount == 0)
+                {
+                    return NotFound(new { message = "Plan not found." });
+                }
+
+                return Ok(new { message = "Plan deleted successfully." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "An error occurred while deleting the plan.", error = ex.Message });
+            }
+        }
+
+
     }
 }
